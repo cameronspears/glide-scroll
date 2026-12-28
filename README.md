@@ -6,7 +6,7 @@ dependencies.
 [Demo](https://cameronspears.github.io/glide-scroll/demo/) (try it with a mouse wheel, then turn it off and compare)
 
 ```bash
-npm install https://github.com/cameronspears/glide-scroll/releases/download/v0.1.1/glide-scroll-0.1.1.tgz
+npm install glide-scroll
 ```
 
 ```js
