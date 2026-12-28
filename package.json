@@ -1,6 +1,6 @@
 {
   "name": "glide-scroll",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Smooth mouse-wheel scrolling for the whole page that keeps every frame cheap. No dependencies, about 1.2 KB gzipped.",
   "license": "MIT",
   "author": "Cameron Spears",
