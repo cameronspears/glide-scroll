@@ -47,28 +47,26 @@ function wheelPixels(event: WheelEvent) {
   return event.deltaY;
 }
 
-/**
- * True when the wheel belongs to something other than the page: a dialog, or a box under the
- * pointer that scrolls on its own (a menu, a popover, a table) and can still move that way, or
- * that keeps its scroll to itself.
- */
-function belongsElsewhere(target: EventTarget | null, delta: number) {
+// A fixed toolbar stays under the pointer. Glide the page without covering its buttons.
+function wheelTarget(target: EventTarget | null, delta: number) {
   // Something has locked the page in place (an open menu or panel): leave it locked.
   for (const page of [document.documentElement, document.body]) {
-    if (/hidden|clip/.test(getComputedStyle(page).overflowY)) return true;
+    if (/hidden|clip/.test(getComputedStyle(page).overflowY)) return 'native';
   }
+  let surface: 'moving' | 'stationary' = 'moving';
   for (let node = target instanceof Element ? target : null; node; node = node.parentElement) {
-    if (node === document.body) return false;
-    if (node.tagName === 'DIALOG') return true;
-    if (node.scrollHeight <= node.clientHeight + 1) continue;
+    if (node === document.body) break;
+    if (node.tagName === 'DIALOG') return 'native';
     const style = getComputedStyle(node);
+    if (style.position === 'fixed' || style.position === 'sticky') surface = 'stationary';
+    if (node.scrollHeight <= node.clientHeight + 1) continue;
     if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
-    if (style.overscrollBehaviorY !== 'auto') return true;
+    if (style.overscrollBehaviorY !== 'auto') return 'native';
     const canMove =
       delta > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0;
-    if (canMove) return true;
+    if (canMove) return 'native';
   }
-  return false;
+  return surface;
 }
 
 /**
@@ -175,9 +173,9 @@ export function glideScroll(options: GlideScrollOptions = {}): () => void {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = wheelPixels(event);
     // Mid-glide the page is latched, as the browser's own scroll is: no need to look for boxes.
-    if (!frame && belongsElsewhere(event.target, delta)) return;
-
     if (!frame) {
+      const surface = wheelTarget(event.target, delta);
+      if (surface === 'native') return;
       const from = window.scrollY;
       const edge = root.scrollHeight - window.innerHeight;
       // Already at the top or bottom: nothing to glide to, so the browser keeps the wheel (and its
@@ -188,7 +186,7 @@ export function glideScroll(options: GlideScrollOptions = {}): () => void {
       max = edge;
       lastTime = performance.now();
       pointerTravel = 0;
-      pauseHover(true);
+      pauseHover(surface === 'moving');
       frame = requestAnimationFrame(step);
     }
     event.preventDefault();

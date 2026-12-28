@@ -43,6 +43,24 @@ describe('glideScroll', () => {
     expect(firstStep.top).toBeLessThan(300);
   });
 
+  it.each(['sticky', 'fixed'])('keeps a %s toolbar clickable while the page moves', position => {
+    const bar = document.createElement('header');
+    bar.style.position = position;
+    const button = bar.appendChild(document.createElement('button'));
+    document.body.append(bar);
+    off = glideScroll();
+    try {
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 200 });
+      button.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(document.querySelector<HTMLElement>('[data-glide-scroll]')?.style.display).toBe('none');
+      frames.shift()!(performance.now() + 16);
+      expect(window.scrollTo).toHaveBeenCalled();
+    } finally {
+      bar.remove();
+    }
+  });
+
   it('leaves pinch zoom and sideways swipes to the browser', () => {
     off = glideScroll();
     expect(wheel({ deltaY: 100, ctrlKey: true }).defaultPrevented).toBe(false);

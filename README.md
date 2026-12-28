@@ -6,7 +6,7 @@ dependencies.
 [Demo](https://cameronspears.github.io/glide-scroll/demo/) (try it with a mouse wheel, then turn it off and compare)
 
 ```bash
-npm install glide-scroll
+npm install https://github.com/cameronspears/glide-scroll/releases/download/v0.1.1/glide-scroll-0.1.1.tgz
 ```
 
 ```js
@@ -30,7 +30,10 @@ the CPU slowed down in Chrome's dev tools, it dropped frames. Two things cost th
 that ran all the time, and every row under a still mouse getting hovered and repainted as the page
 moved past it.
 
-glide-scroll only runs while the page is moving. During a glide it puts an invisible layer over the
+If you start scrolling over a fixed or sticky header, its links stay clickable while the
+page moves. [The toolbar checks](test/glideScroll.test.ts) cover both kinds of header.
+
+glide-scroll only runs while the page is moving. Over moving rows it puts an invisible layer over the
 page, so nothing underneath gets hovered until you move the mouse. On that site it cut the
 main-thread work per scroll by about 60%, and hit testing went from about 67 ms to 4 ms.
 
