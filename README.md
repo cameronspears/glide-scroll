@@ -3,7 +3,7 @@
 Smooth mouse-wheel scrolling for a whole page, in about 200 lines and 1.2 KB gzipped. No
 dependencies.
 
-[Demo](https://cameronspears.github.io/glide-scroll/demo/) (try it with a mouse wheel, then turn it off and compare)
+[Demo](https://cameronspears.com/glide-scroll/) (try it with a mouse wheel, then turn it off and compare)
 
 ```bash
 npm install glide-scroll

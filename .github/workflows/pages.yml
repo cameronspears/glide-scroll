@@ -1,8 +1,9 @@
-name: Demo
+name: Forward old demo links
 
 on:
   push:
     branches: [main]
+    paths: [moved/index.html, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -19,18 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Gather the demo and the built library
+      - name: Keep both old links working
         run: |
-          mkdir site
-          cp -r dist demo src site/
-          echo '<meta http-equiv="refresh" content="0; url=demo/">' > site/index.html
+          mkdir -p site/demo
+          cp moved/index.html site/
+          cp moved/index.html site/demo/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
